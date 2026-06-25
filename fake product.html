@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERISCAN — Counterfeit & Substitute Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0B0F14;
+    --panel:#121922;
+    --panel-2:#0F151D;
+    --steel:#262F3B;
+    --steel-soft:#1B232E;
+    --paper:#E9EDF2;
+    --muted:#8A96A8;
+    --verify:#2FE6B8;
+    --verify-dim:#163B33;
+    --alert:#F5A623;
+    --alert-dim:#3A2C12;
+    --danger:#FF5470;
+    --danger-dim:#3A1620;
+    --scan:#5EC8FF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--void);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+  }
+  a{color:inherit;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 24px;border-bottom:1px solid var(--steel-soft);
+  }
+  .logo{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:19px;
+    letter-spacing:0.5px;display:flex;align-items:center;gap:10px;
+  }
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--verify);box-shadow:0 0 10px var(--verify);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+  .navlinks{display:flex;gap:28px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:0.3px;}
+  .navlinks span{cursor:pointer;}
+  .navlinks span:hover{color:var(--scan);}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:64px 0 32px;}
+  .eyebrow{
+    font-family:'Space Mono',monospace;font-size:12px;color:var(--scan);
+    letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
+  }
+  h1{
+    font-family:'Space Mono',monospace;font-weight:700;
+    font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-0.5px;
+    max-width:760px;
+  }
+  h1 .accent{color:var(--verify);}
+  .sub{margin-top:18px;max-width:560px;color:var(--muted);font-size:16px;line-height:1.6;}
+
+  .stats{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;}
+  .stat{
+    border:1px solid var(--steel);background:var(--panel);
+    padding:10px 16px;border-radius:8px;font-size:12.5px;color:var(--muted);
+    font-family:'Space Mono',monospace;
+  }
+  .stat b{color:var(--paper);}
+
+  /* ---------- SCANNER ---------- */
+  .scanner{
+    margin-top:44px;
+    background:var(--panel);
+    border:1px solid var(--steel);
+    border-radius:14px;
+    padding:30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .scanner::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg, transparent 0 38px, rgba(94,200,255,0.025) 38px 39px);
+  }
+  .scan-beam{
+    position:absolute;top:0;left:-30%;width:30%;height:100%;
+    background:linear-gradient(90deg, transparent, rgba(94,200,255,0.22), transparent);
+    pointer-events:none;opacity:0;
+  }
+  .scanner.scanning .scan-beam{
+    opacity:1;animation:sweep 0.9s ease-in-out;
+  }
+  @keyframes sweep{
+    0%{left:-30%;}
+    100%{left:100%;}
+  }
+  .scanner-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .scanner-label{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+  .scanner-id{font-family:'Space Mono',monospace;font-size:12px;color:var(--steel);}
+
+  .scan-form{display:grid;grid-template-columns:1.4fr 0.8fr auto;gap:14px;}
+  @media (max-width:680px){.scan-form{grid-template-columns:1fr;}}
+  .field label{
+    display:block;font-size:11.5px;color:var(--muted);margin-bottom:7px;
+    font-family:'Space Mono',monospace;letter-spacing:0.8px;text-transform:uppercase;
+  }
+  .field input{
+    width:100%;background:var(--panel-2);border:1px solid var(--steel);
+    color:var(--paper);padding:13px 14px;border-radius:8px;font-size:15px;
+    font-family:'Inter',sans-serif;outline:none;transition:border-color .15s;
+  }
+  .field input:focus{border-color:var(--scan);}
+  .field input::placeholder{color:#4D5868;}
+  .scan-btn{
+    align-self:end;
+    background:var(--verify);color:#06251E;border:none;border-radius:8px;
+    padding:13px 26px;font-weight:700;font-size:14px;cursor:pointer;
+    font-family:'Space Mono',monospace;letter-spacing:0.5px;
+    transition:transform .12s, box-shadow .12s;
+    white-space:nowrap;
+  }
+  .scan-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(47,230,184,0.25);}
+  .scan-btn:active{transform:translateY(0);}
+
+  /* ---------- VERDICT ---------- */
+  .verdict-area{margin-top:26px;min-height:10px;}
+  .verdict{
+    display:flex;gap:18px;align-items:flex-start;
+    border-radius:10px;padding:22px;border:1px solid var(--steel);
+    animation:stamp 0.32s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stamp{
+    0%{transform:scale(1.5) rotate(-10deg);opacity:0;}
+    100%{transform:scale(1) rotate(0deg);opacity:1;}
+  }
+  .verdict.authentic{background:var(--verify-dim);border-color:#1F5347;}
+  .verdict.suspicious{background:var(--alert-dim);border-color:#5A431B;}
+  .verdict.fake{background:var(--danger-dim);border-color:#5C2030;}
+  .verdict.notfound{background:var(--steel-soft);border-color:var(--steel);}
+
+  .stamp-badge{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:13px;
+    border:2px solid currentColor;border-radius:6px;padding:8px 12px;
+    letter-spacing:1px;white-space:nowrap;transform:rotate(-3deg);
+  }
+  .verdict.authentic .stamp-badge,.verdict.authentic h3{color:var(--verify);}
+  .verdict.suspicious .stamp-badge,.verdict.suspicious h3{color:var(--alert);}
+  .verdict.fake .stamp-badge,.verdict.fake h3{color:var(--danger);}
+  .verdict.notfound .stamp-badge,.verdict.notfound h3{color:var(--muted);}
+
+  .verdict-body h3{font-family:'Space Mono',monospace;font-size:18px;margin-bottom:6px;}
+  .verdict-body p{color:var(--muted);font-size:14px;line-height:1.55;}
+  .verdict-body p b{color:var(--paper);}
+
+  /* ---------- AI SUBSTITUTE PANEL ---------- */
+  .ai-panel{margin-top:18px;display:none;}
+  .ai-panel.show{display:block;}
+  .ai-trigger{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:var(--panel-2);border:1px dashed var(--steel);border-radius:10px;
+    padding:16px 18px;flex-wrap:wrap;
+  }
+  .ai-trigger p{font-size:13.5px;color:var(--muted);max-width:480px;}
+  .ai-trigger p b{color:var(--scan);}
+  .ai-btn{
+    background:transparent;border:1px solid var(--scan);color:var(--scan);
+    padding:11px 18px;border-radius:8px;font-weight:700;font-size:13px;
+    cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:0.4px;
+    transition:background .15s,color .15s;
+  }
+  .ai-btn:hover{background:var(--scan);color:#06222F;}
+  .ai-btn:disabled{opacity:0.5;cursor:wait;}
+
+  .sub-grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media (max-width:780px){.sub-grid{grid-template-columns:1fr;}}
+  .sub-card{
+    background:var(--panel-2);border:1px solid var(--steel);border-radius:10px;
+    padding:16px;
+  }
+  .sub-card .sub-name{font-weight:700;font-size:14.5px;margin-bottom:3px;}
+  .sub-card .sub-brand{font-size:12px;color:var(--scan);font-family:'Space Mono',monospace;margin-bottom:8px;}
+  .sub-card .sub-price{font-family:'Space Mono',monospace;font-size:13px;color:var(--verify);margin-bottom:10px;}
+  .sub-card .sub-reason{font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .ai-error{color:var(--danger);font-size:13px;margin-top:14px;}
+  .ai-loading{font-family:'Space Mono',monospace;font-size:13px;color:var(--scan);margin-top:14px;}
+
+  /* ---------- CATALOG ---------- */
+  .catalog{margin-top:78px;}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px;}
+  .section-head h2{font-family:'Space Mono',monospace;font-size:24px;}
+  .section-head p{color:var(--muted);font-size:13.5px;}
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+  .chip{
+    border:1px solid var(--steel);background:var(--panel);color:var(--muted);
+    padding:7px 14px;border-radius:999px;font-size:12.5px;cursor:pointer;
+    font-family:'Space Mono',monospace;transition:all .15s;
+  }
+  .chip:hover{border-color:var(--scan);color:var(--scan);}
+  .chip.active{background:var(--scan);border-color:var(--scan);color:#06222F;font-weight:700;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  @media (max-width:920px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr;}}
+  .card{
+    background:var(--panel);border:1px solid var(--steel);border-radius:10px;
+    padding:16px;cursor:pointer;transition:border-color .15s, transform .15s;
+  }
+  .card:hover{border-color:var(--scan);transform:translateY(-2px);}
+  .card .cat-tag{font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'Space Mono',monospace;}
+  .card .name{font-weight:600;font-size:14.5px;margin-top:8px;}
+  .card .brand{font-size:12px;color:var(--scan);margin-top:2px;font-family:'Space Mono',monospace;}
+  .card .price{margin-top:12px;font-family:'Space Mono',monospace;font-size:14px;color:var(--paper);}
+
+  footer{margin-top:90px;padding:30px 0 60px;border-top:1px solid var(--steel-soft);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  footer span{font-family:'Space Mono',monospace;}
+
+  ::selection{background:var(--scan);color:#06222F;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="dot"></span>VERISCAN</div>
+  <div class="navlinks">
+    <span onclick="document.querySelector('.scanner').scrollIntoView({behavior:'smooth'})">Scanner</span>
+    <span onclick="document.querySelector('.catalog').scrollIntoView({behavior:'smooth'})">Catalog</span>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">// authenticity verification engine</div>
+    <h1>Is it real, or a <span class="accent">convincing fake?</span></h1>
+    <p class="sub">Enter a product and the price you were quoted. VERISCAN checks it against a catalog of verified retail prices — and if something looks off, AI suggests genuine alternatives worth buying instead.</p>
+    <div class="stats">
+      <div class="stat"><b>50</b> catalog items</div>
+      <div class="stat"><b>7</b> categories tracked</div>
+      <div class="stat">AI-assisted <b>substitute finder</b></div>
+    </div>
+  </header>
+
+  <section class="scanner" id="scanner">
+    <div class="scan-beam"></div>
+    <div class="scanner-top">
+      <div class="scanner-label">▸ Run a scan</div>
+      <div class="scanner-id">UNIT-01</div>
+    </div>
+    <div class="scan-form">
+      <div class="field">
+        <label for="pname">Product name</label>
+        <input id="pname" list="catalogNames" placeholder="e.g. Nike Air Force 1" autocomplete="off">
+        <datalist id="catalogNames"></datalist>
+      </div>
+      <div class="field">
+        <label for="pprice">Quoted price (₹)</label>
+        <input id="pprice" type="number" min="0" placeholder="e.g. 3499">
+      </div>
+      <button class="scan-btn" onclick="runScan()">▸ SCAN ITEM</button>
+    </div>
+
+    <div class="verdict-area" id="verdictArea"></div>
+  </section>
+
+  <section class="catalog">
+    <div class="section-head">
+      <div>
+        <h2>Catalog</h2>
+        <p>Tap a product to load it into the scanner.</p>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    <span>VERISCAN — DEMO ENGINE v1.0</span>
+    <span>Prices are illustrative reference values, not live market prices.</span>
+  </footer>
+</div>
+
+<script>
+/* ---------------- PRODUCT CATALOG ---------------- */
+const products = [
+  {name:"Nike Air Max 270", brand:"Nike", category:"Footwear", price:12999},
+  {name:"Nike Air Force 1", brand:"Nike", category:"Footwear", price:7999},
+  {name:"Nike Dri-FIT Shorts", brand:"Nike", category:"Apparel", price:1999},
+  {name:"Adidas Ultraboost 22", brand:"Adidas", category:"Footwear", price:15999},
+  {name:"Adidas Stan Smith", brand:"Adidas", category:"Footwear", price:6999},
+  {name:"Adidas Originals Trefoil Tee", brand:"Adidas", category:"Apparel", price:1799},
+  {name:"Adidas Gym Duffel", brand:"Adidas", category:"Bags", price:2299},
+  {name:"Puma RS-X", brand:"Puma", category:"Footwear", price:8499},
+  {name:"Puma Suede Classic", brand:"Puma", category:"Footwear", price:5499},
+  {name:"Puma Track Jacket", brand:"Puma", category:"Apparel", price:2799},
+  {name:"Reebok Classic Leather", brand:"Reebok", category:"Footwear", price:5999},
+  {name:"New Balance 574", brand:"New Balance", category:"Footwear", price:7499},
+  {name:"Converse Chuck Taylor", brand:"Converse", category:"Footwear", price:3999},
+  {name:"Vans Old Skool", brand:"Vans", category:"Footwear", price:4499},
+  {name:"Asics Gel-Kayano", brand:"Asics", category:"Footwear", price:11999},
+  {name:"Skechers Go Walk", brand:"Skechers", category:"Footwear", price:3499},
+  {name:"Apple AirPods Pro 2", brand:"Apple", category:"Electronics", price:24900},
+  {name:"Apple 20W Charger", brand:"Apple", category:"Electronics", price:1900},
+  {name:"Apple Watch SE", brand:"Apple", category:"Watches", price:29900},
+  {name:"Samsung Galaxy Buds2 Pro", brand:"Samsung", category:"Electronics", price:17999},
+  {name:"Sony WH-1000XM5", brand:"Sony", category:"Electronics", price:29990},
+  {name:"boAt Rockerz 450", brand:"boAt", category:"Electronics", price:1499},
+  {name:"JBL Flip 6", brand:"JBL", category:"Electronics", price:11999},
+  {name:"OnePlus Buds Z2", brand:"OnePlus", category:"Electronics", price:2999},
+  {name:"Mi Power Bank 3i", brand:"Xiaomi", category:"Electronics", price:1399},
+  {name:"Logitech MX Master 3S", brand:"Logitech", category:"Electronics", price:9995},
+  {name:"Anker PowerLine III Cable", brand:"Anker", category:"Electronics", price:999},
+  {name:"Levi's 511 Slim Jeans", brand:"Levi's", category:"Apparel", price:3499},
+  {name:"Tommy Hilfiger Polo Tee", brand:"Tommy Hilfiger", category:"Apparel", price:2999},
+  {name:"Tommy Hilfiger Tote Bag", brand:"Tommy Hilfiger", category:"Bags", price:4999},
+  {name:"US Polo Assn Hoodie", brand:"US Polo Assn", category:"Apparel", price:2499},
+  {name:"H&M Cotton Shirt", brand:"H&M", category:"Apparel", price:1299},
+  {name:"Zara Slim Fit Blazer", brand:"Zara", category:"Apparel", price:5999},
+  {name:"Wildcraft Backpack 30L", brand:"Wildcraft", category:"Bags", price:2199},
+  {name:"American Tourister Trolley", brand:"American Tourister", category:"Bags", price:6499},
+  {name:"Fossil Leather Sling Bag", brand:"Fossil", category:"Bags", price:7999},
+  {name:"Fossil Gen 6 Smartwatch", brand:"Fossil", category:"Watches", price:19995},
+  {name:"Skybags Laptop Backpack", brand:"Skybags", category:"Bags", price:1799},
+  {name:"Titan Neo Analog Watch", brand:"Titan", category:"Watches", price:2495},
+  {name:"Fastrack Sport Watch", brand:"Fastrack", category:"Watches", price:1895},
+  {name:"Noise ColorFit Pro 4", brand:"Noise", category:"Watches", price:3499},
+  {name:"Casio G-Shock", brand:"Casio", category:"Watches", price:8995},
+  {name:"Nivea Men Face Wash", brand:"Nivea", category:"Beauty", price:199},
+  {name:"Maybelline Fit Me Foundation", brand:"Maybelline", category:"Beauty", price:549},
+  {name:"Lakme Lipstick", brand:"Lakme", category:"Beauty", price:399},
+  {name:"The Body Shop Body Lotion", brand:"The Body Shop", category:"Beauty", price:895},
+  {name:"Lego Classic Bricks Set", brand:"Lego", category:"Toys", price:2499},
+  {name:"Hot Wheels 5-Pack", brand:"Hot Wheels", category:"Toys", price:499},
+  {name:"Funskool Monopoly", brand:"Funskool", category:"Toys", price:799},
+  {name:"Beyblade Burst Set", brand:"Beyblade", category:"Toys", price:999},
+];
+
+/* ---------------- CATALOG RENDER ---------------- */
+const categories = ["All", ...new Set(products.map(p=>p.category))];
+const chipsEl = document.getElementById('chips');
+const gridEl = document.getElementById('grid');
+const datalistEl = document.getElementById('catalogNames');
+let activeCat = "All";
+
+products.forEach(p=>{
+  const opt = document.createElement('option');
+  opt.value = p.name;
+  datalistEl.appendChild(opt);
+});
+
+function renderChips(){
+  chipsEl.innerHTML = categories.map(c=>
+    `<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+function setCat(c){ activeCat = c; renderChips(); renderGrid(); }
+
+function renderGrid(){
+  const list = activeCat==="All" ? products : products.filter(p=>p.category===activeCat);
+  gridEl.innerHTML = list.map(p=>`
+    <div class="card" onclick="loadIntoScanner('${p.name.replace(/'/g,"\\'")}')">
+      <div class="cat-tag">${p.category}</div>
+      <div class="name">${p.name}</div>
+      <div class="brand">${p.brand}</div>
+      <div class="price">₹${p.price.toLocaleString('en-IN')}</div>
+    </div>
+  `).join('');
+}
+function loadIntoScanner(name){
+  document.getElementById('pname').value = name;
+  document.getElementById('pprice').focus();
+  document.getElementById('scanner').scrollIntoView({behavior:'smooth', block:'center'});
+}
+renderChips();
+renderGrid();
+
+/* ---------------- MATCHING + VERDICT LOGIC ---------------- */
+function findProduct(query){
+  const q = query.trim().toLowerCase();
+  if(!q) return null;
+  let match = products.find(p=>p.name.toLowerCase()===q);
+  if(match) return match;
+  match = products.find(p=> p.name.toLowerCase().includes(q) || q.includes(p.brand.toLowerCase()) && p.name.toLowerCase().includes(q.split(' ')[0]));
+  if(match) return match;
+  match = products.find(p=> q.includes(p.brand.toLowerCase()));
+  return match || null;
+}
+
+function runScan(){
+  const nameInput = document.getElementById('pname').value;
+  const priceInput = parseFloat(document.getElementById('pprice').value);
+  const scanner = document.getElementById('scanner');
+  const verdictArea = document.getElementById('verdictArea');
+
+  if(!nameInput.trim() || isNaN(priceInput) || priceInput < 0){
+    verdictArea.innerHTML = `<div class="verdict notfound"><div class="stamp-badge">INPUT NEEDED</div><div class="verdict-body"><h3>Enter both fields</h3><p>Type a product name and a valid quoted price to run a scan.</p></div></div>`;
+    return;
+  }
+
+  scanner.classList.remove('scanning');
+  void scanner.offsetWidth; // restart animation
+  scanner.classList.add('scanning');
+
+  setTimeout(()=>{
+    renderVerdict(nameInput, priceInput);
+  }, 650);
+}
+
+function renderVerdict(query, price){
+  const verdictArea = document.getElementById('verdictArea');
+  const match = findProduct(query);
+
+  if(!match){
+    verdictArea.innerHTML = `
+      <div class="verdict notfound">
+        <div class="stamp-badge">UNVERIFIED</div>
+        <div class="verdict-body">
+          <h3>Not in catalog</h3>
+          <p><b>"${query}"</b> isn't in our 50-item reference list. That doesn't confirm it's fake — but we can't verify the price either.</p>
+        </div>
+      </div>
+      <div class="ai-panel show" id="aiPanel">
+        <div class="ai-trigger">
+          <p>Want <b>genuine alternatives</b> in this price range? AI can suggest real, verifiable products to consider instead.</p>
+          <button class="ai-btn" onclick="findSubstitutes('${escapeStr(query)}', null, ${price})">▸ FIND ALTERNATIVES</button>
+        </div>
+        <div id="aiResults"></div>
+      </div>`;
+    return;
+  }
+
+  const ratio = price / match.price;
+  const discount = Math.round((1-ratio)*100);
+  let cls, badge, title, body, showAI = false;
+
+  if(ratio < 0.5){
+    cls="fake"; badge="COUNTERFEIT RISK";
+    title="Likely a fake";
+    body = `Quoted at ₹${price.toLocaleString('en-IN')} — that's <b>${discount}% below</b> the verified price of ₹${match.price.toLocaleString('en-IN')} for ${match.brand}. Genuine stock at this price is extremely unlikely.`;
+    showAI = true;
+  } else if(ratio < 0.75){
+    cls="suspicious"; badge="FLAGGED";
+    title="Suspiciously discounted";
+    body = `₹${price.toLocaleString('en-IN')} is <b>${discount}% under</b> the typical retail price (₹${match.price.toLocaleString('en-IN')}). Could be a genuine sale — but verify the seller before buying.`;
+    showAI = true;
+  } else {
+    cls="authentic"; badge="VERIFIED";
+    title="Looks authentic";
+    body = `₹${price.toLocaleString('en-IN')} is consistent with the verified retail price of <b>${match.brand}</b> (₹${match.price.toLocaleString('en-IN')}). No red flags on price.`;
+  }
+
+  verdictArea.innerHTML = `
+    <div class="verdict ${cls}">
+      <div class="stamp-badge">${badge}</div>
+      <div class="verdict-body">
+        <h3>${title}</h3>
+        <p>${body}</p>
+      </div>
+    </div>
+    ${showAI ? `
+    <div class="ai-panel show" id="aiPanel">
+      <div class="ai-trigger">
+        <p>This one's risky. Want <b>genuine substitute products</b> in the same category and price band instead?</p>
+        <button class="ai-btn" onclick="findSubstitutes('${escapeStr(match.name)}', '${escapeStr(match.category)}', ${price})">▸ FIND ALTERNATIVES</button>
+      </div>
+      <div id="aiResults"></div>
+    </div>` : ''}
+  `;
+}
+
+function escapeStr(s){ return String(s).replace(/'/g,"\\'"); }
+
+/* ---------------- AI SUBSTITUTE FINDER ---------------- */
+async function findSubstitutes(query, category, price){
+  const resultsEl = document.getElementById('aiResults');
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = "▸ SEARCHING...";
+  resultsEl.innerHTML = `<div class="ai-loading">Cross-checking genuine alternatives…</div>`;
+
+  try{
+    const catalogSummary = products
+      .map(p=>`${p.name} (${p.brand}, ${p.category}, ₹${p.price})`)
+      .join('; ');
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: "You are a retail authentication assistant inside a counterfeit-detection app. Given a queried product and a quoted price, suggest up to 3 REAL, genuinely-sold products from established brands the shopper could buy instead, in a similar category and price band. Respond with ONLY raw JSON, no markdown fences, no prose: an array of objects with keys 'name', 'brand', 'price_range' (a short INR range like '₹3,000–4,000'), and 'reason' (under 22 words, explaining why it is a safer genuine pick).",
+        messages: [{
+          role: "user",
+          content: `Queried product: "${query}". Quoted price: ₹${price}. Category hint: ${category || "unknown"}. Reference catalog (not exhaustive, just for grounding price bands): ${catalogSummary}`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = (data.content || []).map(b => b.text || "").join("");
+    const clean = text.replace(/```json|```/g, "").trim();
+    const items = JSON.parse(clean);
+
+    if(!Array.isArray(items) || items.length===0) throw new Error("empty");
+
+    resultsEl.innerHTML = `<div class="sub-grid">${items.slice(0,3).map(it=>`
+      <div class="sub-card">
+        <div class="sub-name">${it.name||'Unknown product'}</div>
+        <div class="sub-brand">${it.brand||''}</div>
+        <div class="sub-price">${it.price_range||''}</div>
+        <div class="sub-reason">${it.reason||''}</div>
+      </div>
+    `).join('')}</div>`;
+
+  } catch(err){
+    resultsEl.innerHTML = `<div class="ai-error">AI suggestions are unavailable right now (network or response error). Try again, or browse the catalog below for verified alternatives.</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "▸ FIND ALTERNATIVES";
+  }
+}
+</script>
+</body>
+</html>
